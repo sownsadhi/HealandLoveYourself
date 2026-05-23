@@ -66,10 +66,40 @@ export const AFFIRMATIONS = [
   "I trust the unfolding.",
 ];
 
-export const MIRROR_PROMPTS = [
-  "Look into your own eyes for a moment. Whisper: 'I see you.'",
-  "Place a hand on your heart. Say: 'You're safe with me.'",
-  "Breathe softly and offer yourself one kind word.",
+export const MOOD_REFLECTIONS: Record<string, string> = {
+  Calm: "Calm is a quiet kind of strength. Let's stay here with it.",
+  Tender: "Tenderness means you're awake. We'll move slowly today.",
+  Tired: "Tired is honest. There's no need to push. Rest is part of healing.",
+  Anxious: "Anxiety is a signal, not a flaw. Your nervous system is trying to protect you. We'll work with it gently.",
+  Sad: "Sadness is allowed here. You don't have to perform okay-ness.",
+  Numb: "Numbness is often a layer of protection. We'll go gently — no forcing.",
+  Hopeful: "Hope is a brave thing to feel. Let's nurture it.",
+  Grateful: "Gratitude widens the heart. Let it land slowly.",
+  Lonely: "Loneliness is hard, and also human. You are not alone in this space.",
+  Frustrated: "Frustration often points to a deeper need. We'll listen for it.",
+  Overwhelmed: "When everything feels like too much, one breath is enough.",
+  Loved: "Receiving love is its own practice. You're allowed.",
+  Curious: "Curiosity is the doorway. Walk through gently.",
+  Scared: "Fear means something matters. You are safe in this moment.",
+  Peaceful: "Peaceful is sacred. Linger here.",
+};
+
+export const PHILOSOPHY_PAGES = [
+  {
+    tag: "The truth about healing",
+    title: "This isn't about fixing you.",
+    body: "You are not broken. You never were.\n\nWhat brought you here are patterns — ways of thinking, feeling, and protecting yourself that once made sense, and may no longer serve you.\n\nThis practice exists to help you see those patterns, feel them safely, and — over time — choose differently.",
+  },
+  {
+    tag: "The truth about the subconscious",
+    title: "Most of life runs on autopilot.",
+    body: "By age 7, your subconscious had already absorbed most of its core beliefs — about safety, love, worth, and belonging.\n\nYou didn't choose those beliefs. But you can update them.\n\nNot through force. Through repetition, feeling, and self-compassion.",
+  },
+  {
+    tag: "The truth about love",
+    title: "Self-love isn't a feeling. It's a practice.",
+    body: "You won't wake up one day and suddenly love yourself.\n\nIt happens in small moments — when you stay with a feeling instead of running, when you speak kindly to yourself after a mistake, when you show up here, again and again.\n\nThat's what this is.",
+  },
 ];
 
 export const CLARITY_PROMPTS = [

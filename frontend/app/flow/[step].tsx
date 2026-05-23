@@ -13,6 +13,11 @@ import {
   TextInput,
   View,
 } from "react-native";
+import ReanimatedAnimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import BreathingCircle from "@/src/components/BreathingCircle";
@@ -44,6 +49,7 @@ import {
 } from "@/src/lib/healingStore";
 import { haptic } from "@/src/lib/haptics";
 import { IMAGES } from "@/src/lib/images";
+import { voice } from "@/src/lib/voice";
 import { colors, radius, spacing, typography } from "@/src/theme";
 
 export default function FlowStep() {
@@ -111,15 +117,15 @@ function StepBody({ stepKey, onComplete }: { stepKey: StepKey; onComplete: () =>
 function Breathwork({ onComplete }: { onComplete: () => void }) {
   return (
     <View style={styles.center}>
-      <Text style={styles.subtitle}>Inhale. Hold. Exhale. Hold.</Text>
-      <View style={{ height: spacing.xl }} />
-      <BreathingCircle testID="breath-circle" />
-      <View style={{ height: spacing.xl }} />
+      <Text style={styles.subtitle}>Body first. Let's arrive.</Text>
+      <View style={{ height: spacing.lg }} />
+      <BreathingCircle testID="breath-circle" onComplete={onComplete} />
+      <View style={{ height: spacing.md }} />
       <Text style={styles.hint}>
         Soften your shoulders. Feel your feet. You are safely here.
       </Text>
       <View style={styles.footer}>
-        <Button label="Continue" onPress={onComplete} testID="breath-continue" />
+        <Button label="Skip to next step" variant="ghost" onPress={onComplete} testID="breath-skip" />
       </View>
     </View>
   );
@@ -189,7 +195,7 @@ function Awareness({ onComplete }: { onComplete: () => void }) {
       />
 
       <View style={styles.footerInline}>
-        <Button label="Save Privately" onPress={save} testID="awareness-save" />
+        <Button label="Keep gently" onPress={save} testID="awareness-save" />
       </View>
     </ScrollView>
   );
@@ -200,6 +206,8 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
   const [prompt, setPrompt] = useState(JOURNAL_PROMPTS[0]);
   const [innerChild, setInnerChild] = useState(false);
   const [text, setText] = useState("");
+  const [releaseState, setReleaseState] = useState<"idle" | "releasing" | "released">("idle");
+  const releaseOpacity = useSharedValue(1);
 
   const newPrompt = () => {
     const pool = innerChild ? INNER_CHILD_PROMPTS : JOURNAL_PROMPTS;
@@ -216,10 +224,38 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
     );
   }, [innerChild]);
 
-  const save = async () => {
+  const keep = async () => {
     if (text.trim()) await journal.add(text.trim(), prompt);
     onComplete();
   };
+
+  const release = () => {
+    if (!text.trim()) {
+      onComplete();
+      return;
+    }
+    setReleaseState("releasing");
+    voice.speak("Letting it go. You don't have to carry this.", { rate: 0.42 });
+    releaseOpacity.value = withTiming(0, { duration: 1600 });
+    setTimeout(() => {
+      setText("");
+      setReleaseState("released");
+      setTimeout(() => onComplete(), 1400);
+    }, 1700);
+  };
+
+  const inputAStyle = useAnimatedStyle(() => ({ opacity: releaseOpacity.value }));
+
+  if (releaseState === "released") {
+    return (
+      <View style={[styles.center, { justifyContent: "center" }]} testID="journal-released">
+        <Text style={styles.subtitle}>It's been let go.</Text>
+        <Text style={styles.body}>
+          The page is blank again, and so is the weight. You did not need to keep it.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -254,22 +290,43 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
         </Text>
       </Card>
 
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        multiline
-        placeholder="Begin gently. Anything that comes."
-        placeholderTextColor={colors.textPlaceholder}
-        style={[styles.textArea, { minHeight: 200 }]}
-        testID="journal-input"
-      />
+      <ReanimatedAnimated.View style={inputAStyle}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          multiline
+          editable={releaseState === "idle"}
+          placeholder="Pour it out. Anything that comes. You don't have to keep this."
+          placeholderTextColor={colors.textPlaceholder}
+          style={[styles.textArea, { minHeight: 200 }]}
+          testID="journal-input"
+        />
+      </ReanimatedAnimated.View>
 
-      <Text style={styles.privacyHint}>
-        Saved locally. Never sent to a server.
-      </Text>
+      <View style={styles.releaseHintCard}>
+        <Text style={styles.releaseHintTitle}>What is this page for?</Text>
+        <Text style={styles.releaseHintText}>
+          Writing moves pain from your body onto paper. You don't have to keep what you wrote —
+          sometimes the healing is in letting it go. Choose what serves you.
+        </Text>
+      </View>
 
-      <View style={styles.footerInline}>
-        <Button label="Save Privately" onPress={save} testID="journal-save" />
+      <View style={styles.journalActions}>
+        <Button
+          label={releaseState === "releasing" ? "Letting go…" : "Release it"}
+          onPress={release}
+          variant="secondary"
+          disabled={releaseState !== "idle"}
+          testID="journal-release"
+          style={{ flex: 1 }}
+        />
+        <Button
+          label="Keep gently"
+          onPress={keep}
+          disabled={releaseState !== "idle"}
+          testID="journal-keep"
+          style={{ flex: 1 }}
+        />
       </View>
     </ScrollView>
   );
@@ -289,10 +346,11 @@ function Belief({ onComplete }: { onComplete: () => void }) {
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-      <Text style={styles.subtitle}>Notice. Soften. Rewrite.</Text>
+      <Text style={styles.subtitle}>Rewire, gently.</Text>
       <Text style={styles.body}>
-        What belief have you been carrying? Bring it into the light. Then offer it a kinder
-        version.
+        By age 7, most of your beliefs were already written. The kind news: you can rewrite them.
+        Not by force — by repetition, feeling, and self-compassion. One belief at a time. Day by
+        day, this rewires your subconscious.
       </Text>
 
       <Text style={[styles.label, { marginTop: spacing.md }]}>A belief I notice</Text>
@@ -325,8 +383,15 @@ function Belief({ onComplete }: { onComplete: () => void }) {
         </Card>
       ))}
 
+      <View style={styles.cumulativeCard}>
+        <Text style={styles.cumulativeText}>
+          Healing is cumulative, not linear. One day you'll meet the memory, or the person, and
+          it simply won't hurt the way it used to. That is the work.
+        </Text>
+      </View>
+
       <View style={styles.footerInline}>
-        <Button label="Save Privately" onPress={save} testID="belief-save" />
+        <Button label="Keep this rewrite" onPress={save} testID="belief-save" />
       </View>
     </ScrollView>
   );
@@ -340,16 +405,22 @@ function Hooponopono({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     fade.setValue(0);
     Animated.timing(fade, { toValue: 1, duration: 800, useNativeDriver: true }).start();
+    voice.speak(HOOPONOPONO[phaseIdx], { rate: 0.4 });
   }, [phaseIdx, fade]);
 
   const next = () => {
+    haptic.light();
     if (phaseIdx < HOOPONOPONO.length - 1) setPhaseIdx(phaseIdx + 1);
     else onComplete();
   };
 
   return (
     <View style={styles.center}>
-      <Text style={styles.subtitle}>Release with the four phrases.</Text>
+      <Text style={styles.subtitle}>Forgive. One thing at a time.</Text>
+      <Text style={[styles.body, { textAlign: "center" }]}>
+        Bring to mind a wound, a person, a moment — even yourself. Let these four phrases wash
+        over it. You don't have to mean them perfectly.
+      </Text>
       <View style={{ flex: 1, justifyContent: "center" }}>
         <Animated.View style={{ opacity: fade }}>
           <Text style={styles.hoopono} testID={`hoopono-phrase-${phaseIdx}`}>
@@ -367,7 +438,7 @@ function Hooponopono({ onComplete }: { onComplete: () => void }) {
       </View>
       <View style={styles.footer}>
         <Button
-          label={phaseIdx < HOOPONOPONO.length - 1 ? "Next phrase" : "Continue"}
+          label={phaseIdx < HOOPONOPONO.length - 1 ? "Next phrase" : "It is released"}
           onPress={next}
           testID="hoopono-next"
         />
@@ -548,6 +619,14 @@ function Clarity({ onComplete }: { onComplete: () => void }) {
       <View style={styles.footerInline}>
         <Button label="Finish Practice" onPress={finish} testID="finish-practice-button" />
       </View>
+      <View style={styles.cupCard}>
+        <Text style={styles.cupTitle}>Fill your cup, to fill others.</Text>
+        <Text style={styles.cupBody}>
+          Healing is cumulative, not linear. The more you come back here, the more the
+          subconscious mind rewires. One day you'll meet a memory, or a person, and it simply
+          won't hurt the way it used to. That's how you'll know.
+        </Text>
+      </View>
     </ScrollView>
   );
 }
@@ -637,6 +716,70 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 28,
     position: "relative",
+  },
+  affirmTapHint: {
+    ...typography.label,
+    color: colors.sageDeep,
+    textAlign: "center",
+    marginTop: 8,
+    opacity: 0.7,
+  },
+  releaseHintCard: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.bgSoft,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.sage,
+  },
+  releaseHintTitle: {
+    ...typography.label,
+    color: colors.sageDeep,
+    marginBottom: 6,
+  },
+  releaseHintText: {
+    ...typography.body,
+    color: colors.textPrimary,
+    lineHeight: 22,
+  },
+  journalActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  cumulativeCard: {
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.sageDeep + "10",
+    borderLeftWidth: 3,
+    borderLeftColor: colors.sageDeep,
+  },
+  cumulativeText: {
+    ...typography.body,
+    color: colors.textPrimary,
+    lineHeight: 22,
+    fontStyle: "italic",
+  },
+  cupCard: {
+    marginTop: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.bgSoft,
+    alignItems: "center",
+  },
+  cupTitle: {
+    ...typography.h3,
+    color: colors.textPrimary,
+    fontStyle: "italic",
+    textAlign: "center",
+    marginBottom: spacing.sm,
+  },
+  cupBody: {
+    ...typography.body,
+    color: colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 22,
   },
   affirmRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   addBtn: {

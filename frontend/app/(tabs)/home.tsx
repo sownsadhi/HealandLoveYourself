@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
 import FadeInView from "@/src/components/FadeInView";
-import { QUOTES, STEPS, EMOTIONS } from "@/src/lib/healingContent";
+import { QUOTES, STEPS, EMOTIONS, MOOD_REFLECTIONS } from "@/src/lib/healingContent";
 import { haptic } from "@/src/lib/haptics";
 import { IMAGES } from "@/src/lib/images";
 import { mood, prefs } from "@/src/lib/healingStore";
@@ -147,9 +147,12 @@ export default function Home() {
             ))}
           </View>
           {!!quickMood && (
-            <Text style={styles.moodConfirm} testID="mood-confirmation">
-              Noted, gently. Saved privately on this device.
-            </Text>
+            <View style={styles.moodReflectCard} testID="mood-reflection">
+              <Text style={styles.moodReflectText}>
+                {MOOD_REFLECTIONS[quickMood] ?? "Noted, gently. We'll go at your pace today."}
+              </Text>
+              <Text style={styles.moodConfirm}>Saved privately on this device.</Text>
+            </View>
           )}
         </View>
 
@@ -293,6 +296,20 @@ const styles = StyleSheet.create({
   moodPillOn: { backgroundColor: colors.sage, borderColor: colors.sage },
   moodText: { ...typography.body, color: colors.textPrimary },
   moodConfirm: { ...typography.small, color: colors.sageDeep, marginTop: spacing.sm },
+  moodReflectCard: {
+    backgroundColor: colors.sageDeep + "14",
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.md,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.sage,
+  },
+  moodReflectText: {
+    ...typography.body,
+    color: colors.textPrimary,
+    fontStyle: "italic",
+    lineHeight: 22,
+  },
   stepsCompact: { marginTop: spacing.sm },
   stepsCompactHead: {
     flexDirection: "row",

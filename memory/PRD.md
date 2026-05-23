@@ -36,10 +36,39 @@ A private, calming, emotionally safe Expo mobile app that guides users through a
 ## Design Tokens (`/src/theme`)
 Cream `#FAF9F6`, sage `#A3B18A`, blush `#E2D4D0`, lavender `#D1D1E9`, warm text `#3A3937`. Soft shadows, 24px radius cards, pill buttons.
 
-## Smart Business Touch
-**Streak + privacy = retention.** The daily streak counter (visible on home) creates gentle habit-forming pull, while the "your data never leaves this device" promise differentiates the app from journaling/wellness apps that monetize personal data — a strong word-of-mouth and trust-driven growth angle.
+## Healing Philosophy (Updated)
 
-## Out of Scope (Future)
-- Optional encrypted cloud backup (backend scaffolding kept)
-- Audio for affirmations/breathwork (requires native build)
-- PIN/biometric lock
+The app reframes journaling around **release, not storage**:
+
+- **"Release it" vs "Keep gently"** — at the end of every journal entry, users choose. Writing moves pain from body to paper; sometimes the healing is in letting it go. The app honors both.
+- **"Forgive. One thing at a time."** — Ho'oponopono is framed around forgiving a specific wound, memory, or person, one at a time. The four phrases become a release ritual.
+- **"Rewire, gently"** — Belief Work explains that by age 7 most beliefs are formed, but can be rewritten through repetition, feeling, and self-compassion. Each belief reframe is part of cumulative rewiring.
+- **"Healing is cumulative, not linear"** — surfaced in Belief Work and at the end of Clarity. The promise: one day you'll meet the memory or the person, and it won't hurt the way it used to.
+- **"Fill your cup, to fill others"** — closing message after Clarity. Self-love is not selfishness; it's how you become safe enough to love others.
+
+## Audio (Updated)
+
+- `expo-speech` TTS for guided voice on Breathwork (per-phase prompts), Ho'oponopono (each phrase spoken aloud), and tap-to-hear on every affirmation card.
+- Silent fallback on web.
+
+## Breathwork (Updated)
+
+- 3-second phases (inhale → hold → exhale → hold)
+- Auto-completes after exactly **3 cycles** (~36 seconds)
+- Visual ring + voice cues each phase + final "Beautiful. You're here."
+
+## Onboarding (Updated)
+
+Now 6 pages with philosophy interlude:
+1. Welcome home
+2. The truth about healing — "This isn't about fixing you."
+3. The truth about the subconscious — "Most of life runs on autopilot."
+4. The truth about love — "Self-love isn't a feeling. It's a practice."
+5. Privacy promise + disclaimer
+6. Daily reminder time picker
+
+## Affirmations (Updated)
+
+24 curated affirmations across 6 themes (Safety/body, Worthiness, Self-compassion, Feelings, Becoming, Boundaries). Tap any card to hear it spoken aloud.
+
+

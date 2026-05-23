@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Heart, Lock, Bell } from "lucide-react-native";
+import { Heart, Lock, Bell, Sparkles } from "lucide-react-native";
 import React, { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -15,12 +15,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Button from "@/src/components/Button";
 import FadeInView from "@/src/components/FadeInView";
 import ProgressDots from "@/src/components/ProgressDots";
+import { PHILOSOPHY_PAGES } from "@/src/lib/healingContent";
 import { prefs } from "@/src/lib/healingStore";
 import { ensurePermissions, scheduleDailyReminder } from "@/src/lib/notifications";
 import { colors, radius, spacing, typography } from "@/src/theme";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = [0, 15, 30, 45];
+
+// welcome (1) + philosophy pages (3) + privacy (1) + reminder (1)
+const TOTAL_PAGES = 3 + PHILOSOPHY_PAGES.length;
 
 export default function Onboarding() {
   const router = useRouter();
@@ -29,7 +33,7 @@ export default function Onboarding() {
   const [minute, setMinute] = useState(30);
   const [enabled, setEnabled] = useState(true);
 
-  const next = () => setStep((s) => Math.min(s + 1, 2));
+  const next = () => setStep((s) => Math.min(s + 1, TOTAL_PAGES - 1));
 
   const finish = async () => {
     const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
@@ -51,7 +55,7 @@ export default function Onboarding() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <View style={styles.dotsWrap}>
-          <ProgressDots total={3} current={step} testID="onboarding-progress" />
+          <ProgressDots total={TOTAL_PAGES} current={step} testID="onboarding-progress" />
         </View>
 
         <ScrollView
@@ -75,7 +79,18 @@ export default function Onboarding() {
             </FadeInView>
           )}
 
-          {step === 1 && (
+          {step >= 1 && step <= PHILOSOPHY_PAGES.length && (
+            <FadeInView key={`phil-${step}`} style={styles.page}>
+              <View style={styles.iconBubble}>
+                <Sparkles size={28} color={colors.sage} strokeWidth={1.5} />
+              </View>
+              <Text style={styles.tagLabel}>{PHILOSOPHY_PAGES[step - 1].tag}</Text>
+              <Text style={styles.h1}>{PHILOSOPHY_PAGES[step - 1].title}</Text>
+              <Text style={styles.body}>{PHILOSOPHY_PAGES[step - 1].body}</Text>
+            </FadeInView>
+          )}
+
+          {step === PHILOSOPHY_PAGES.length + 1 && (
             <FadeInView style={styles.page}>
               <View style={styles.iconBubble}>
                 <Lock size={32} color={colors.sage} strokeWidth={1.5} />
@@ -98,7 +113,7 @@ export default function Onboarding() {
             </FadeInView>
           )}
 
-          {step === 2 && (
+          {step === TOTAL_PAGES - 1 && (
             <FadeInView style={styles.page}>
               <View style={styles.iconBubble}>
                 <Bell size={32} color={colors.sage} strokeWidth={1.5} />
@@ -144,7 +159,7 @@ export default function Onboarding() {
         </ScrollView>
 
         <View style={styles.footer}>
-          {step < 2 ? (
+          {step < TOTAL_PAGES - 1 ? (
             <Button label="Continue" onPress={next} testID="onboarding-continue" />
           ) : (
             <Button label="Begin Your Journey" onPress={finish} testID="onboarding-finish" />
@@ -202,6 +217,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   h1: { ...typography.h1, color: colors.textPrimary, marginBottom: spacing.md },
+  tagLabel: {
+    ...typography.label,
+    color: colors.sage,
+    marginBottom: spacing.sm,
+  },
   body: { ...typography.bodyLarge, color: colors.textPrimary, marginBottom: spacing.md },
   sub: { ...typography.body, color: colors.textSecondary },
   disclaimer: {
