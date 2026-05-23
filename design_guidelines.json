@@ -1,0 +1,213 @@
+{
+  "theme": "Light",
+  "archetype": "Organic & Earthy",
+  "domain": "Mental Health & Wellness",
+  "app_name": "Heal and Love Yourself",
+  "design_principles": [
+    "Minimal UI with 2x to 3x standard breathing space",
+    "Soft rounded cards with gentle ambient shadows",
+    "Smooth gentle transitions and Reanimated pulsing for breathwork",
+    "Avoid harsh colors, cluttered layouts, and aggressive alerts",
+    "Emotionally safe, warm, and beginner-friendly aesthetic"
+  ],
+  "color_palette": {
+    "background": {
+      "primary": "#FAF9F6",
+      "secondary": "#F4F1EA"
+    },
+    "surface": {
+      "card": "#FFFFFF",
+      "modal": "#FFFFFF"
+    },
+    "brand": {
+      "sage_green": "#A3B18A",
+      "blush_pink": "#E2D4D0",
+      "warm_sand": "#D5CABD",
+      "light_lavender": "#D1D1E9"
+    },
+    "text": {
+      "primary": "#3A3937",
+      "secondary": "#7D7B77",
+      "placeholder": "#A9A7A3",
+      "inverse": "#FFFFFF"
+    },
+    "status": {
+      "success": "#A3B18A",
+      "error": "#D9938B",
+      "inactive": "#E5E3DF"
+    }
+  },
+  "typography": {
+    "heading_font": "Cormorant Garamond",
+    "body_font": "Nunito",
+    "scales": {
+      "h1": { "fontSize": 36, "lineHeight": 44, "fontFamily": "Cormorant Garamond", "letterSpacing": -0.5 },
+      "h2": { "fontSize": 28, "lineHeight": 34, "fontFamily": "Cormorant Garamond", "letterSpacing": -0.3 },
+      "h3": { "fontSize": 22, "lineHeight": 28, "fontFamily": "Cormorant Garamond" },
+      "body_large": { "fontSize": 18, "lineHeight": 26, "fontFamily": "Nunito", "fontWeight": "400" },
+      "body_regular": { "fontSize": 16, "lineHeight": 24, "fontFamily": "Nunito", "fontWeight": "400" },
+      "body_small": { "fontSize": 14, "lineHeight": 20, "fontFamily": "Nunito", "fontWeight": "400" },
+      "label": { "fontSize": 12, "lineHeight": 16, "fontFamily": "Nunito", "fontWeight": "600", "letterSpacing": 0.5, "textTransform": "uppercase" }
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 32,
+    "2xl": 48,
+    "3xl": 64,
+    "screen_padding": 24
+  },
+  "components": {
+    "buttons": {
+      "primary": {
+        "backgroundColor": "#A3B18A",
+        "borderRadius": 999,
+        "paddingVertical": 16,
+        "paddingHorizontal": 32,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "shadowColor": "#A3B18A",
+        "shadowOffset": { "width": 0, "height": 4 },
+        "shadowOpacity": 0.2,
+        "shadowRadius": 8,
+        "elevation": 3
+      },
+      "secondary": {
+        "backgroundColor": "#F4F1EA",
+        "borderRadius": 999,
+        "paddingVertical": 16,
+        "paddingHorizontal": 32,
+        "alignItems": "center",
+        "justifyContent": "center"
+      }
+    },
+    "cards": {
+      "default": {
+        "backgroundColor": "#FFFFFF",
+        "borderRadius": 24,
+        "padding": 24,
+        "shadowColor": "#D3CFC8",
+        "shadowOffset": { "width": 0, "height": 8 },
+        "shadowOpacity": 0.15,
+        "shadowRadius": 24,
+        "elevation": 4
+      }
+    },
+    "inputs": {
+      "text_area": {
+        "backgroundColor": "#FAF9F6",
+        "borderRadius": 16,
+        "padding": 20,
+        "borderWidth": 1,
+        "borderColor": "#E5E3DF",
+        "minHeight": 120,
+        "fontFamily": "Nunito",
+        "fontSize": 16,
+        "color": "#3A3937"
+      }
+    },
+    "icons": {
+      "library": "lucide-react-native",
+      "strokeWidth": 1.5,
+      "defaultSize": 24,
+      "color": "#3A3937"
+    }
+  },
+  "layout_and_screens": {
+    "onboarding": {
+      "style": "Minimalist centered content",
+      "elements": [
+        "Welcome message with `warm_blush_gradient` abstract image in background (low opacity)",
+        "Philosophy & Privacy Promise (Emphasize 'Local Storage Only')",
+        "Daily reminder time picker (Native time picker or styled scroll wheel)"
+      ]
+    },
+    "home": {
+      "style": "Sanctuary dashboard",
+      "elements": [
+        "Daily progress ring (SVG or Reanimated) using Sage Green",
+        "Large gentle CTA 'Begin Today's Practice'",
+        "Motivational quote card with `zen_stones_calm` image as a subtle background layer",
+        "Mood check-in shortcut with soft Chips/Pills"
+      ]
+    },
+    "healing_flow_8_steps": {
+      "global": "Progressive step indicator at top (dots or a soft progress bar). Uncluttered single-focus screens.",
+      "step_1_breathwork": "Screen centered around an animated breathing circle (Inhale/Exhale). Text changes based on phase.",
+      "step_2_awareness": "Emotion check-in using rounded Chips and a custom intensity slider (Thumb color: Blush Pink).",
+      "step_3_journaling": "Private journaling text area with guided prompts. 'Save Privately' CTA.",
+      "step_4_belief_work": "Identify and reframe inputs. Side-by-side or stacked transition cards.",
+      "step_5_hooponopono": "Guided 4-phrase healing. Fade-in text for 'I'm sorry', 'Please forgive me', 'Thank you', 'I love you'.",
+      "step_6_affirmations": "Horizontal carousel/Swipeable cards. Soft shadows.",
+      "step_7_stillness": "Timer component. Mirror work prompts. Darker, more reflective background (e.g., #F4F1EA).",
+      "step_8_clarity": "Reflection input, gratitude notes, and a 'Finish Practice' CTA."
+    },
+    "settings": {
+      "style": "List view with separators",
+      "elements": [
+        "Privacy controls (Export/Delete data)",
+        "Notification time settings",
+        "UI must feel just as gentle as the rest of the app, no harsh red destructive buttons unless nested."
+      ]
+    }
+  },
+  "motion_and_animation": {
+    "breathwork": {
+      "library": "react-native-reanimated",
+      "instruction": "Use useSharedValue and withTiming/withRepeat. Circle should scale from 1 to 1.5 gently over 4 seconds, pause for 4 seconds (hold), scale down over 4 seconds, pause 4 seconds."
+    },
+    "page_transitions": {
+      "instruction": "Use soft fade (opacity 0 to 1) and slight upward slide (translateY 10 to 0) for screen mounts."
+    }
+  },
+  "testing": {
+    "instruction": "All interactive and key informational elements MUST include a `testID` attribute (React Native equivalent of data-testid).",
+    "convention": "kebab-case, role-based",
+    "examples": [
+      "testID='begin-practice-button'",
+      "testID='journal-input'",
+      "testID='emotion-chip-sad'",
+      "testID='finish-practice-button'"
+    ]
+  },
+  "media_urls": {
+    "backgrounds": [
+      {
+        "category": "abstract_calm_background",
+        "url": "https://static.prod-images.emergentagent.com/jobs/aa1f6b15-9bc9-4999-8d18-b808ac31199b/images/62275516244135df5da7b0070ef9eb54cc14a02e013dc6db3d6907e2bd8af2b1.png",
+        "description": "Soft blush pink and cream gradient, use for Onboarding or Breathwork background"
+      },
+      {
+        "category": "zen_stones",
+        "url": "https://static.prod-images.emergentagent.com/jobs/aa1f6b15-9bc9-4999-8d18-b808ac31199b/images/f7a103ee0b4cd44c3a8700d2c9f76d262ca876ac9a78a277a8765cda06005065.png",
+        "description": "Zen stones flat lay, use as subtle background for the Motivational Quote card on Home screen"
+      }
+    ],
+    "textures": [
+      {
+        "category": "water_ripples",
+        "url": "https://images.unsplash.com/photo-1503891617560-5b8c2e28cbf6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwxfHxjYWxtJTIwd2F0ZXIlMjByaXBwbGVzfGVufDB8fHx8MTc3OTUzNjAyOXww&ixlib=rb-4.1.0&q=85",
+        "description": "Calm water ripples, good for Stillness/Reflection screen backgrounds at low opacity"
+      },
+      {
+        "category": "sage_leaves",
+        "url": "https://images.unsplash.com/photo-1497211419994-14ae40a3c7a3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwyfHxzb2Z0JTIwZ3JlZW4lMjBsZWF2ZXMlMjBib2tlaHxlbnwwfHx8fDE3Nzk1MzYwMjl8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Soft green leaves bokeh, use for Affirmations or Gratitude backgrounds"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build strictly as a React Native Expo application.",
+    "Do NOT use HTML/DOM elements like div, span. Use View, Text, ScrollView, TouchableOpacity, Pressable.",
+    "Use standard React Native StyleSheet or NativeWind for styling. If using raw RN, translate properties carefully (e.g. padding: 24).",
+    "Use lucide-react-native for all icons. Absolutely NO EMOJIS.",
+    "Implement the breathwork animation using react-native-reanimated for smooth 60fps performance.",
+    "Ensure the layout is highly breathable. When in doubt, increase the padding.",
+    "Strictly follow local storage requirements (AsyncStorage or equivalent) for privacy-first implementation.",
+    "Do not use Shadcn for this project since it is a mobile app. Build custom components matching the 'cards', 'buttons', and 'inputs' objects defined in this JSON.",
+    "Ensure 'testID' attributes are placed on every interactive element."
+  ]
+}
