@@ -14,7 +14,7 @@ import { voice } from "@/src/lib/voice";
 import { colors, typography } from "@/src/theme";
 
 const PHASES = ["Breathe in", "Hold", "Breathe out", "Hold"] as const;
-const SPOKEN = ["Breathe in", "Hold", "Breathe out", "Rest"] as const;
+const SPOKEN = ["Breathe in… softly", "Hold gently", "Breathe out… let go", "Rest… for a moment"] as const;
 const PHASE_MS = 3000;
 const TOTAL_CYCLES = 3;
 
@@ -46,7 +46,7 @@ export default function BreathingCircle({ onComplete, voiceEnabled = true, testI
       totalPhasesElapsed += 1;
       if (totalPhasesElapsed >= totalPhases) {
         setDone(true);
-        if (voiceEnabled) voice.speak("Beautiful. You're here.");
+        if (voiceEnabled) voice.speak("Beautiful… you are here.");
         return;
       }
       const nextPhase = totalPhasesElapsed % 4;

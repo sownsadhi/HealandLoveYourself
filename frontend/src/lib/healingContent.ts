@@ -37,6 +37,102 @@ export const JOURNAL_PROMPTS = [
   "What part of me needs softness today?",
 ];
 
+// Categorized prompt library — gentle, trauma-informed, one at a time.
+export const PROMPT_CATEGORIES: {
+  key: string;
+  label: string;
+  prompts: string[];
+}[] = [
+  {
+    key: "body",
+    label: "Body",
+    prompts: [
+      "Where do you feel heaviness in your body today?",
+      "What emotion is asking for attention right now?",
+      "What would help your body feel safe today?",
+      "If your body could speak, what would it ask for?",
+    ],
+  },
+  {
+    key: "innerChild",
+    label: "Inner Child",
+    prompts: [
+      "What younger version of you needed love today?",
+      "What did you need to hear growing up?",
+      "What would you tell your younger self now?",
+      "What were they not allowed to feel, that you can feel for them now?",
+    ],
+  },
+  {
+    key: "release",
+    label: "Release",
+    prompts: [
+      "What pain are you ready to slowly release?",
+      "What memory still feels heavy?",
+      "What emotion have you been carrying alone?",
+      "What does your body want to set down today?",
+    ],
+  },
+  {
+    key: "forgiveness",
+    label: "Forgiveness",
+    prompts: [
+      "What are you ready to stop blaming yourself for?",
+      "What would peace look like for this situation?",
+      "Can you allow yourself to soften today?",
+      "Who or what is ready, just a little, to be released?",
+    ],
+  },
+  {
+    key: "belief",
+    label: "Belief",
+    prompts: [
+      "What belief keeps hurting you?",
+      "Who taught you that belief?",
+      "What healthier belief feels safer and kinder?",
+      "What truth do you want your mind to learn now?",
+    ],
+  },
+  {
+    key: "worth",
+    label: "Self-Worth",
+    prompts: [
+      "Where have you settled for less than you deserve?",
+      "What would self-love choose today?",
+      "What boundaries would protect your peace?",
+      "What would it feel like to never settle again?",
+    ],
+  },
+  {
+    key: "future",
+    label: "Future",
+    prompts: [
+      "What would a healed version of you feel like?",
+      "What does emotional safety mean to you?",
+      "What kind of love feels peaceful instead of painful?",
+      "What is the life that is quietly forming as you heal?",
+    ],
+  },
+];
+
+export const POST_SESSION_MESSAGES = [
+  "You released something important today.",
+  "Healing is happening quietly.",
+  "Your mind is learning safety.",
+  "You are allowed to heal slowly.",
+  "Come back tomorrow, and continue gently.",
+  "Small healing moments become deep transformation.",
+  "Your nervous system is learning that it is safe.",
+];
+
+export const ONE_THING_REMINDERS = [
+  "One feeling at a time.",
+  "One wound at a time.",
+  "You do not need to carry everything today.",
+  "Small steps are the path.",
+  "Come back gently tomorrow.",
+];
+
 export const INNER_CHILD_PROMPTS = [
   "If a younger me were here, what would they need to hear?",
   "What did I need at that age that I didn't receive?",

@@ -36,6 +36,8 @@ import {
   INNER_CHILD_PROMPTS,
   JOURNAL_PROMPTS,
   MIRROR_PROMPTS,
+  POST_SESSION_MESSAGES,
+  PROMPT_CATEGORIES,
   STEPS,
   StepKey,
 } from "@/src/lib/healingContent";
@@ -202,31 +204,40 @@ function Awareness({ onComplete }: { onComplete: () => void }) {
 }
 
 /* -------------------- 3. Journaling -------------------- */
+type JournalPhase = "intro" | "writing" | "releasing" | "released" | "kept";
+
 function Journaling({ onComplete }: { onComplete: () => void }) {
-  const [prompt, setPrompt] = useState(JOURNAL_PROMPTS[0]);
-  const [innerChild, setInnerChild] = useState(false);
+  const [phase, setPhase] = useState<JournalPhase>("intro");
+  const [catIndex, setCatIndex] = useState(0);
+  const [prompt, setPrompt] = useState(PROMPT_CATEGORIES[0].prompts[0]);
   const [text, setText] = useState("");
-  const [releaseState, setReleaseState] = useState<"idle" | "releasing" | "released">("idle");
+  const [reassurance, setReassurance] = useState(POST_SESSION_MESSAGES[0]);
   const releaseOpacity = useSharedValue(1);
 
+  const setCategory = (i: number) => {
+    setCatIndex(i);
+    const pool = PROMPT_CATEGORIES[i].prompts;
+    setPrompt(pool[Math.floor(Math.random() * pool.length)]);
+  };
+
   const newPrompt = () => {
-    const pool = innerChild ? INNER_CHILD_PROMPTS : JOURNAL_PROMPTS;
+    const pool = PROMPT_CATEGORIES[catIndex].prompts;
     let p = prompt;
     while (p === prompt && pool.length > 1) p = pool[Math.floor(Math.random() * pool.length)];
     setPrompt(p);
   };
 
-  useEffect(() => {
-    setPrompt(
-      innerChild
-        ? INNER_CHILD_PROMPTS[Math.floor(Math.random() * INNER_CHILD_PROMPTS.length)]
-        : JOURNAL_PROMPTS[Math.floor(Math.random() * JOURNAL_PROMPTS.length)],
-    );
-  }, [innerChild]);
+  const beginWriting = () => {
+    setPhase("writing");
+  };
 
   const keep = async () => {
     if (text.trim()) await journal.add(text.trim(), prompt);
-    onComplete();
+    const msg = POST_SESSION_MESSAGES[Math.floor(Math.random() * POST_SESSION_MESSAGES.length)];
+    setReassurance(msg);
+    voice.speak("Your thoughts have been gently held here.");
+    setPhase("kept");
+    setTimeout(() => onComplete(), 4200);
   };
 
   const release = () => {
@@ -234,53 +245,134 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
       onComplete();
       return;
     }
-    setReleaseState("releasing");
-    voice.speak("Letting it go. You don't have to carry this.", { rate: 0.42 });
-    releaseOpacity.value = withTiming(0, { duration: 1600 });
+    setPhase("releasing");
+    voice.speak("Letting it go… you don't have to carry this anymore.");
+    releaseOpacity.value = withTiming(0, { duration: 1800 });
     setTimeout(() => {
       setText("");
-      setReleaseState("released");
-      setTimeout(() => onComplete(), 1400);
-    }, 1700);
+      const msg = POST_SESSION_MESSAGES[Math.floor(Math.random() * POST_SESSION_MESSAGES.length)];
+      setReassurance(msg);
+      setPhase("released");
+      voice.speak("It is released. Breathe softly.");
+    }, 1900);
+    setTimeout(() => onComplete(), 5800);
   };
 
   const inputAStyle = useAnimatedStyle(() => ({ opacity: releaseOpacity.value }));
 
-  if (releaseState === "released") {
+  // INTRO PHASE
+  if (phase === "intro") {
     return (
-      <View style={[styles.center, { justifyContent: "center" }]} testID="journal-released">
-        <Text style={styles.subtitle}>It's been let go.</Text>
-        <Text style={styles.body}>
-          The page is blank again, and so is the weight. You did not need to keep it.
-        </Text>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.subtitle}>Before we begin</Text>
+        <View style={styles.introCard}>
+          <Text style={styles.introBig}>
+            What you don't express{"\n"}stays inside the body.
+          </Text>
+          <Text style={styles.introBody}>
+            Journaling helps emotions move{"\n"}instead of staying trapped.{"\n\n"}
+            This is your safe space to release, understand, forgive, and slowly heal.
+          </Text>
+        </View>
+
+        <View style={styles.introCardSoft}>
+          <Text style={styles.introCardLabel}>Why this helps</Text>
+          <View style={{ marginTop: spacing.sm }}>
+            {[
+              "Reduces emotional overwhelm",
+              "Reveals patterns you've been carrying",
+              "Calms the nervous system",
+              "Rewires subconscious beliefs over time",
+            ].map((b) => (
+              <Text key={b} style={styles.introBullet}>
+                — {b}
+              </Text>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.oneThingCard}>
+          <Text style={styles.oneThingTitle}>One thing at a time</Text>
+          <Text style={styles.oneThingBody}>
+            Choose just one memory, feeling, or wound today. You do not need to heal everything
+            at once. Healing happens one gentle layer at a time.
+          </Text>
+        </View>
+
+        <Text style={[styles.label, { marginTop: spacing.lg }]}>Where would you like to begin?</Text>
+        <View style={styles.catGrid}>
+          {PROMPT_CATEGORIES.map((c, i) => (
+            <Pressable
+              key={c.key}
+              onPress={() => setCategory(i)}
+              style={[styles.catChip, catIndex === i && styles.catChipOn]}
+              testID={`journal-cat-${c.key}`}
+            >
+              <Text
+                style={[
+                  styles.catText,
+                  catIndex === i && { color: colors.textInverse, fontWeight: "600" },
+                ]}
+              >
+                {c.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Card style={[styles.promptCard, { marginTop: spacing.lg }]}>
+          <View style={styles.promptHead}>
+            <Text style={styles.label}>Today's prompt</Text>
+            <Pressable onPress={newPrompt} testID="new-prompt" hitSlop={10}>
+              <RefreshCw size={16} color={colors.textSecondary} strokeWidth={1.5} />
+            </Pressable>
+          </View>
+          <Text style={styles.promptText} testID="journal-prompt">
+            {prompt}
+          </Text>
+        </Card>
+
+        <View style={styles.footerInline}>
+          <Button label="Begin softly" onPress={beginWriting} testID="journal-begin" />
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // KEPT PHASE
+  if (phase === "kept") {
+    return (
+      <View style={styles.releasedWrap} testID="journal-kept">
+        <View style={styles.releasedBubble}>
+          <Text style={styles.releasedIcon}>♥</Text>
+        </View>
+        <Text style={styles.releasedTitle}>Held gently</Text>
+        <Text style={styles.releasedBody}>{reassurance}</Text>
+        <Text style={styles.releasedHint}>Continuing in a moment…</Text>
       </View>
     );
   }
 
+  // RELEASED PHASE
+  if (phase === "released") {
+    return (
+      <View style={styles.releasedWrap} testID="journal-released">
+        <View style={styles.releasedBubble}>
+          <Text style={styles.releasedIcon}>✦</Text>
+        </View>
+        <Text style={styles.releasedTitle}>It is released</Text>
+        <Text style={styles.releasedBody}>{reassurance}</Text>
+        <Text style={styles.releasedHint}>Continuing in a moment…</Text>
+      </View>
+    );
+  }
+
+  // WRITING / RELEASING PHASE
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-      <View style={styles.toggleGroup}>
-        <Pressable
-          style={[styles.toggleBtn, !innerChild && styles.toggleBtnOn]}
-          onPress={() => setInnerChild(false)}
-          testID="journal-mode-self"
-        >
-          <Text style={[styles.toggleBtnText, !innerChild && styles.toggleBtnTextOn]}>Self</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.toggleBtn, innerChild && styles.toggleBtnOn]}
-          onPress={() => setInnerChild(true)}
-          testID="journal-mode-inner-child"
-        >
-          <Text style={[styles.toggleBtnText, innerChild && styles.toggleBtnTextOn]}>
-            Inner Child
-          </Text>
-        </Pressable>
-      </View>
-
       <Card style={styles.promptCard}>
         <View style={styles.promptHead}>
-          <Text style={styles.label}>Prompt</Text>
+          <Text style={styles.label}>{PROMPT_CATEGORIES[catIndex].label}</Text>
           <Pressable onPress={newPrompt} testID="new-prompt" hitSlop={10}>
             <RefreshCw size={16} color={colors.textSecondary} strokeWidth={1.5} />
           </Pressable>
@@ -290,15 +382,18 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
         </Text>
       </Card>
 
+      <Text style={styles.oneThingHint}>One feeling. One memory. One layer.</Text>
+
       <ReanimatedAnimated.View style={inputAStyle}>
         <TextInput
           value={text}
           onChangeText={setText}
           multiline
-          editable={releaseState === "idle"}
+          autoFocus
+          editable={phase === "writing"}
           placeholder="Pour it out. Anything that comes. You don't have to keep this."
           placeholderTextColor={colors.textPlaceholder}
-          style={[styles.textArea, { minHeight: 200 }]}
+          style={[styles.textArea, { minHeight: 220 }]}
           testID="journal-input"
         />
       </ReanimatedAnimated.View>
@@ -306,24 +401,25 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
       <View style={styles.releaseHintCard}>
         <Text style={styles.releaseHintTitle}>What is this page for?</Text>
         <Text style={styles.releaseHintText}>
-          Writing moves pain from your body onto paper. You don't have to keep what you wrote —
-          sometimes the healing is in letting it go. Choose what serves you.
+          Writing moves pain from your body onto paper. Your mind learns through repetition —
+          every loving thought you repeat slowly becomes a new belief. You don't have to keep
+          what you wrote. Choose what serves you today.
         </Text>
       </View>
 
       <View style={styles.journalActions}>
         <Button
-          label={releaseState === "releasing" ? "Letting go…" : "Release it"}
+          label={phase === "releasing" ? "Letting go…" : "Release it"}
           onPress={release}
           variant="secondary"
-          disabled={releaseState !== "idle"}
+          disabled={phase !== "writing"}
           testID="journal-release"
           style={{ flex: 1 }}
         />
         <Button
           label="Keep gently"
           onPress={keep}
-          disabled={releaseState !== "idle"}
+          disabled={phase !== "writing"}
           testID="journal-keep"
           style={{ flex: 1 }}
         />
@@ -405,7 +501,7 @@ function Hooponopono({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     fade.setValue(0);
     Animated.timing(fade, { toValue: 1, duration: 800, useNativeDriver: true }).start();
-    voice.speak(HOOPONOPONO[phaseIdx], { rate: 0.4 });
+    voice.speak(HOOPONOPONO[phaseIdx]);
   }, [phaseIdx, fade]);
 
   const next = () => {
@@ -781,6 +877,122 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 22,
   },
+  releasedWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
+  releasedBubble: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.bgSoft,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.lg,
+  },
+  releasedIcon: {
+    fontSize: 36,
+    color: colors.sage,
+  },
+  releasedTitle: {
+    ...typography.h1,
+    color: colors.textPrimary,
+    textAlign: "center",
+    marginBottom: spacing.md,
+    fontStyle: "italic",
+  },
+  releasedBody: {
+    ...typography.bodyLarge,
+    color: colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 28,
+    marginBottom: spacing.xl,
+  },
+  releasedHint: {
+    ...typography.label,
+    color: colors.textPlaceholder,
+  },
+  introCard: {
+    backgroundColor: colors.bgSoft,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginTop: spacing.sm,
+  },
+  introBig: {
+    ...typography.h2,
+    color: colors.textPrimary,
+    fontStyle: "italic",
+    textAlign: "center",
+    lineHeight: 34,
+    marginBottom: spacing.md,
+  },
+  introBody: {
+    ...typography.body,
+    color: colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  introCardSoft: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.divider,
+  },
+  introCardLabel: {
+    ...typography.label,
+    color: colors.sageDeep,
+  },
+  introBullet: {
+    ...typography.body,
+    color: colors.textPrimary,
+    lineHeight: 24,
+  },
+  oneThingCard: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.sageDeep + "12",
+    borderLeftWidth: 3,
+    borderLeftColor: colors.sageDeep,
+  },
+  oneThingTitle: {
+    ...typography.h3,
+    color: colors.textPrimary,
+    fontStyle: "italic",
+    marginBottom: 6,
+  },
+  oneThingBody: {
+    ...typography.body,
+    color: colors.textPrimary,
+    lineHeight: 22,
+  },
+  oneThingHint: {
+    ...typography.label,
+    color: colors.sageDeep,
+    textAlign: "center",
+    marginVertical: spacing.sm,
+  },
+  catGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: spacing.sm,
+  },
+  catChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.inactive,
+  },
+  catChipOn: { backgroundColor: colors.sage, borderColor: colors.sage },
+  catText: { ...typography.body, color: colors.textPrimary },
   affirmRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   addBtn: {
     width: 52,
