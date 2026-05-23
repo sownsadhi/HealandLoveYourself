@@ -93,27 +93,25 @@ export default function Home() {
             onPress={startOrContinue}
             testID="begin-practice-button"
             icon={<ArrowRight size={18} color={colors.textInverse} strokeWidth={1.8} />}
-            style={{ marginTop: spacing.lg }}
+            style={{ marginTop: spacing.md }}
           />
+          <View style={styles.heroFooter}>
+            <View style={styles.heroStat}>
+              <Flame size={14} color={colors.sageDeep} strokeWidth={1.5} />
+              <Text style={styles.heroStatText}>
+                {streak} {streak === 1 ? "day" : "days"} streak
+              </Text>
+            </View>
+            <View style={styles.heroStatDivider} />
+            <View style={styles.heroStat}>
+              <Sparkles size={14} color={colors.sageDeep} strokeWidth={1.5} />
+              <Text style={styles.heroStatText}>{progress}/8 today</Text>
+            </View>
+          </View>
         </Card>
         </FadeInView>
 
         <FadeInView delay={160}>
-        <View style={styles.statsRow}>
-          <Stat
-            icon={<Flame size={18} color={colors.sageDeep} strokeWidth={1.5} />}
-            label="Streak"
-            value={`${streak} ${streak === 1 ? "day" : "days"}`}
-          />
-          <Stat
-            icon={<Sparkles size={18} color={colors.sageDeep} strokeWidth={1.5} />}
-            label="Today"
-            value={`${progress}/8`}
-          />
-        </View>
-        </FadeInView>
-
-        <FadeInView delay={220}>
         <ImageBackground
           source={{ uri: IMAGES.zenStones }}
           imageStyle={styles.quoteBgImg}
@@ -129,10 +127,9 @@ export default function Home() {
         </ImageBackground>
         </FadeInView>
 
-        <FadeInView delay={280}>
+        <FadeInView delay={240}>
         <View style={styles.moodSection}>
           <Text style={styles.sectionTitle}>How are you, gently?</Text>
-          <Text style={styles.sectionSub}>A quick check-in. No pressure.</Text>
           <View style={styles.moodRow}>
             {EMOTIONS.slice(0, 6).map((e) => (
               <Pressable
@@ -156,37 +153,37 @@ export default function Home() {
           )}
         </View>
 
-        <View style={styles.stepsList}>
-          <Text style={styles.sectionTitle}>The 8-step ritual</Text>
-          {STEPS.map((s, i) => {
-            const done = completedToday || i < lastStep;
-            return (
-              <Pressable
-                key={s.key}
-                style={styles.stepRow}
-                onPress={() => router.push(`/flow/${s.key}`)}
-                testID={`step-${s.key}`}
-              >
-                <View style={[styles.stepNum, done && styles.stepNumDone]}>
-                  <Text style={[styles.stepNumText, done && { color: colors.textInverse }]}>
+        <View style={styles.stepsCompact}>
+          <View style={styles.stepsCompactHead}>
+            <Text style={styles.sectionTitle}>The 8-step ritual</Text>
+            <Text style={styles.sectionLink}>Tap any to begin</Text>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.stepsStrip}
+          >
+            {STEPS.map((s, i) => {
+              const done = completedToday || i < lastStep;
+              return (
+                <Pressable
+                  key={s.key}
+                  style={[styles.stepChip, done && styles.stepChipDone]}
+                  onPress={() => router.push(`/flow/${s.key}`)}
+                  testID={`step-${s.key}`}
+                >
+                  <Text style={[styles.stepChipNum, done && { color: colors.textInverse }]}>
                     {i + 1}
                   </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.stepTitle}>{s.title}</Text>
-                  <Text style={styles.stepSub}>{s.subtitle}</Text>
-                </View>
-                <ArrowRight size={18} color={colors.textPlaceholder} strokeWidth={1.5} />
-              </Pressable>
-            );
-          })}
+                  <Text style={[styles.stepChipTitle, done && { color: colors.textInverse }]}>
+                    {s.title}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
         </FadeInView>
-
-        <Text style={styles.disclaimer} testID="home-disclaimer">
-          This app supports self-reflection and emotional wellness. It is not therapy, medical
-          care, or crisis support.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -199,26 +196,6 @@ function greeting() {
   if (h < 17) return "Good afternoon";
   if (h < 21) return "Good evening";
   return "Soft night";
-}
-
-function Stat({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <View style={styles.stat}>
-      <View style={styles.statIcon}>{icon}</View>
-      <View>
-        <Text style={styles.statLabel}>{label}</Text>
-        <Text style={styles.statValue}>{value}</Text>
-      </View>
-    </View>
-  );
 }
 
 function ProgressRing({ percent }: { percent: number }) {
@@ -259,8 +236,8 @@ const ringStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { paddingHorizontal: spacing.screen, paddingBottom: spacing.xxl },
-  header: { paddingTop: spacing.md, marginBottom: spacing.lg },
+  scroll: { paddingHorizontal: spacing.screen, paddingBottom: spacing.xl },
+  header: { paddingTop: spacing.sm, marginBottom: spacing.md },
   greeting: { ...typography.label, color: colors.textSecondary, marginBottom: 4 },
   h1: { ...typography.h1, color: colors.textPrimary },
   heroCard: { marginBottom: spacing.md },
@@ -268,29 +245,21 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.sageDeep, marginBottom: 6 },
   heroTitle: { ...typography.h2, color: colors.textPrimary, marginBottom: 6 },
   heroSub: { ...typography.body, color: colors.textSecondary },
-  statsRow: { flexDirection: "row", gap: spacing.md, marginBottom: spacing.lg },
-  stat: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: spacing.md,
+  heroFooter: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    ...shadow.card,
-  },
-  statIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.bgSoft,
-    alignItems: "center",
     justifyContent: "center",
+    marginTop: spacing.md,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+    gap: spacing.md,
   },
-  statLabel: { ...typography.label, color: colors.textSecondary },
-  statValue: { ...typography.bodyLarge, color: colors.textPrimary, fontWeight: "600" },
+  heroStat: { flexDirection: "row", alignItems: "center", gap: 6 },
+  heroStatText: { ...typography.small, color: colors.textSecondary, fontWeight: "500" },
+  heroStatDivider: { width: 1, height: 16, backgroundColor: colors.divider },
   quoteCard: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     borderRadius: radius.lg,
     overflow: "hidden",
     padding: spacing.lg,
@@ -310,9 +279,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     lineHeight: 26,
   },
-  moodSection: { marginBottom: spacing.lg },
-  sectionTitle: { ...typography.h3, color: colors.textPrimary, marginBottom: 4 },
-  sectionSub: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
+  moodSection: { marginBottom: spacing.md },
+  sectionTitle: { ...typography.h3, color: colors.textPrimary, marginBottom: spacing.sm },
   moodRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   moodPill: {
     paddingHorizontal: 14,
@@ -325,33 +293,32 @@ const styles = StyleSheet.create({
   moodPillOn: { backgroundColor: colors.sage, borderColor: colors.sage },
   moodText: { ...typography.body, color: colors.textPrimary },
   moodConfirm: { ...typography.small, color: colors.sageDeep, marginTop: spacing.sm },
-  stepsList: { marginTop: spacing.sm },
-  stepRow: {
+  stepsCompact: { marginTop: spacing.sm },
+  stepsCompactHead: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    marginBottom: spacing.sm,
+  },
+  sectionLink: { ...typography.small, color: colors.textPlaceholder },
+  stepsStrip: { gap: spacing.sm, paddingRight: spacing.md, paddingVertical: 4 },
+  stepChip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    gap: 8,
+    backgroundColor: colors.card,
+    borderRadius: radius.pill,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: colors.inactive,
   },
-  stepNum: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.bgSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepNumDone: { backgroundColor: colors.sage },
-  stepNumText: { ...typography.body, color: colors.textPrimary, fontWeight: "600" },
-  stepTitle: { ...typography.bodyLarge, color: colors.textPrimary, fontWeight: "500" },
-  stepSub: { ...typography.small, color: colors.textSecondary, marginTop: 2 },
-  disclaimer: {
+  stepChipDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  stepChipNum: {
     ...typography.small,
-    color: colors.textPlaceholder,
-    textAlign: "center",
-    marginTop: spacing.xl,
-    paddingHorizontal: spacing.md,
-    lineHeight: 18,
+    fontWeight: "700",
+    color: colors.sageDeep,
+    minWidth: 16,
   },
+  stepChipTitle: { ...typography.body, color: colors.textPrimary, fontWeight: "500" },
 });
