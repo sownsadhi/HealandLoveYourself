@@ -1,3 +1,5 @@
+// Premium gradient button.
+import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import {
   ActivityIndicator,
@@ -9,7 +11,7 @@ import {
 } from "react-native";
 
 import { haptic } from "@/src/lib/haptics";
-import { colors, radius, shadow, typography } from "@/src/theme";
+import { colors, gradients, radius, shadow, typography } from "@/src/theme";
 
 type Variant = "primary" | "secondary" | "ghost";
 
@@ -46,16 +48,17 @@ export default function Button({
       }}
       disabled={disabled || loading}
       testID={testID}
-      style={[
-        styles.base,
-        isPrimary && styles.primary,
-        isSecondary && styles.secondary,
-        variant === "ghost" && styles.ghost,
-        disabled && styles.disabled,
-        isPrimary && shadow.button,
-        style,
-      ]}
+      style={[styles.base, disabled && styles.disabled, isPrimary && shadow.button, style]}
     >
+      {isPrimary && (
+        <LinearGradient
+          colors={gradients.sage as unknown as readonly [string, string, ...string[]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      {isSecondary && <View style={[StyleSheet.absoluteFill, styles.secondaryFill]} />}
       {loading ? (
         <ActivityIndicator color={isPrimary ? colors.textInverse : colors.textPrimary} />
       ) : (
@@ -80,16 +83,15 @@ export default function Button({
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.pill,
-    paddingVertical: 16,
+    paddingVertical: 18,
     paddingHorizontal: 32,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 52,
+    minHeight: 56,
+    overflow: "hidden",
   },
-  primary: { backgroundColor: colors.sage },
-  secondary: { backgroundColor: colors.bgSoft },
-  ghost: { backgroundColor: "transparent" },
+  secondaryFill: { backgroundColor: colors.cardSoft, borderRadius: radius.pill },
   disabled: { opacity: 0.5 },
   row: { flexDirection: "row", alignItems: "center" },
-  label: { ...typography.bodyLarge, fontWeight: "600" },
+  label: { ...typography.bodyLarge, fontWeight: "600", letterSpacing: 0.3 },
 });

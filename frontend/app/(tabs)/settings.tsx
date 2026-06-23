@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { Bell, ChevronRight, Download, Lock, Shield, Trash2 } from "lucide-react-native";
+import { Bell, ChevronRight, Download, Lock, Mic, Music, Shield, Trash2 } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import {
   Alert,
@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Button from "@/src/components/Button";
 import Card from "@/src/components/Card";
+import { audioPrefs } from "@/src/lib/audioPrefs";
 import { exportAllData, prefs, wipeAllPrivateData } from "@/src/lib/healingStore";
 import {
   cancelDailyReminder,
@@ -32,11 +33,16 @@ export default function Settings() {
   const [time, setTime] = useState("08:30");
   const [enabled, setEnabled] = useState(true);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [ambienceOn, setAmbienceOn] = useState(false);
 
   const load = useCallback(async () => {
     const r = await prefs.getReminder();
     setTime(r.time);
     setEnabled(r.enabled);
+    const a = await audioPrefs.load();
+    setVoiceOn(a.voice);
+    setAmbienceOn(a.ambience);
   }, []);
 
   useFocusEffect(
@@ -125,6 +131,50 @@ export default function Settings() {
           <Text style={styles.label}>Settings</Text>
           <Text style={styles.h1}>Your space</Text>
         </View>
+
+        <Section title="Voice & Sound">
+          <Row
+            icon={<Mic size={20} color={colors.sageDeep} strokeWidth={1.5} />}
+            title="Guided voice"
+            subtitle={voiceOn ? "Serena will gently speak to you" : "Silent practice"}
+            right={
+              <Switch
+                value={voiceOn}
+                onValueChange={async (v) => {
+                  setVoiceOn(v);
+                  await audioPrefs.setVoice(v);
+                }}
+                trackColor={{ false: colors.inactive, true: colors.sage }}
+                thumbColor={colors.card}
+                testID="voice-switch"
+              />
+            }
+          />
+          <Row
+            icon={<Music size={20} color={colors.sageDeep} strokeWidth={1.5} />}
+            title="Background ambience"
+            subtitle={ambienceOn ? "Soft sounds beneath the practice" : "No ambient sound"}
+            right={
+              <Switch
+                value={ambienceOn}
+                onValueChange={async (v) => {
+                  setAmbienceOn(v);
+                  await audioPrefs.setAmbience(v);
+                }}
+                trackColor={{ false: colors.inactive, true: colors.sage }}
+                thumbColor={colors.card}
+                testID="ambience-switch"
+              />
+            }
+          />
+          <Row
+            icon={<Mic size={20} color={colors.sageDeep} strokeWidth={1.5} />}
+            title="Voice settings"
+            subtitle="Preview Serena and learn more"
+            onPress={() => router.push("/voice-guidance")}
+            testID="open-voice-settings"
+          />
+        </Section>
 
         <Section title="Privacy">
           <Card style={styles.privacyCard}>

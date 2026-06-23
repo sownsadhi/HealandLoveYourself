@@ -197,7 +197,7 @@ function Awareness({ onComplete }: { onComplete: () => void }) {
       />
 
       <View style={styles.footerInline}>
-        <Button label="Keep gently" onPress={save} testID="awareness-save" />
+        <Button label="Hold this gently" onPress={save} testID="awareness-save" />
       </View>
     </ScrollView>
   );
@@ -409,7 +409,7 @@ function Journaling({ onComplete }: { onComplete: () => void }) {
 
       <View style={styles.journalActions}>
         <Button
-          label={phase === "releasing" ? "Letting go…" : "Release it"}
+          label={phase === "releasing" ? "Letting go…" : "Gently release"}
           onPress={release}
           variant="secondary"
           disabled={phase !== "writing"}
@@ -599,7 +599,7 @@ function Affirmations({ onComplete }: { onComplete: () => void }) {
       </View>
 
       <View style={styles.footerInline}>
-        <Button label="Continue" onPress={onComplete} testID="affirmations-continue" />
+        <Button label="Gently continue" onPress={onComplete} testID="affirmations-continue" />
       </View>
     </ScrollView>
   );
